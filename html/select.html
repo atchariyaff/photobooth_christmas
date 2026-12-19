@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Choose your photos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/select.css">
+</head>
+<body>
+  <h1 class="sr-only">Choose 3 photos for your frame</h1>
+
+  <main class="stage">
+    <!-- วางไฟล์ซองจดหมายไว้ที่ images/envelope.png -->
+    <img class="envelope" src="../src/letters.png" alt="" onerror="this.style.display='none'">
+
+    <!-- วางไฟล์เฟรมรูปไว้ที่ images/photo-frame.png (ช่องใส่รูปต้องโปร่งใส) -->
+    <section class="strip" id="strip" aria-label="Photo frame preview">
+      <button type="button" class="slot"></button>
+      <button type="button" class="slot"></button>
+      <button type="button" class="slot"></button>
+      <img class="strip-art" src="../src/frame2.png" alt=""
+           onerror="this.style.display='none'; this.parentElement.classList.add('no-art')">
+    </section>
+
+    <div class="thumbs" id="thumbs" aria-label="Your photos"></div>
+
+    <div class="actions">
+      <p class="hint" id="hint" aria-live="polite"></p>
+      <button class="next" id="next" disabled>selected &rarr;</button>
+    </div>
+  </main>
+
+  <script src="../js/select.js"></script>
+</body>
+</html>

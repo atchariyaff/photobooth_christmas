@@ -1,0 +1,175 @@
+ :root {
+      --wine: #6a0f1f;
+      --pine: #136b09;
+      --cream: #fdf9dc;
+      --card: #fbf4bd;
+    }
+
+    * { box-sizing: border-box; margin: 0; }
+
+    html, body { height: 100%; }
+
+    body {
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      font-family: "Lora", Georgia, serif;
+      color: var(--wine);
+      background-color: var(--cream);
+      background-image:
+        repeating-linear-gradient(0deg,  rgba(246, 238, 180, .55) 0 22px, transparent 22px 44px),
+        repeating-linear-gradient(90deg, rgba(246, 238, 180, .55) 0 22px, transparent 22px 44px);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px; height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    /* ===== เวที: สัดส่วนเท่ากับดีไซน์ (335 x 255) ทุกอย่างวางเป็น % ===== */
+    .stage {
+      position: relative;
+      width: min(100vw, 131.37vh);
+      aspect-ratio: 335 / 255;
+      container-type: inline-size;
+    }
+
+    /* ซองจดหมาย (ไฟล์ PNG) อยู่หลังสุด */
+    .envelope {
+      position: absolute;
+      left: 23.3%;
+      top: 27.5%;
+      width: 66.3%;
+      height: 69%;
+      object-fit: contain;
+      z-index: 0;
+    }
+
+    /* ===== เฟรมรูป (ไฟล์ PNG) + ช่องใส่รูป ===== */
+    .strip {
+      /* ตำแหน่งช่องใส่รูป เป็น % ของเฟรม: ปรับให้ตรงกับไฟล์ PNG ได้ที่นี่ */
+      --slot-left: 12.5%;
+      --slot-width: 75%;
+      --slot-height: 20%;
+      --slot-1: 22%;
+      --slot-2: 45.5%;
+      --slot-3: 69%;
+
+      position: absolute;
+      left: 14.9%;
+      top: 11%;
+      width: 23.3%;
+      height: 71.4%;
+      z-index: 2;
+      background: #F8F2B8
+    }
+    .strip.no-art { background: var(--card); }   /* ตอนยังไม่มีไฟล์ PNG */
+
+    .strip-art {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      z-index: 2;
+      pointer-events: none;   /* ให้คลิกทะลุไปที่ช่องรูปด้านล่างได้ */
+    }
+
+    .slot {
+      position: absolute;
+      left: var(--slot-left);
+      width: var(--slot-width);
+      height: var(--slot-height);
+      z-index: 1;             /* รูปอยู่หลัง PNG: ช่องใน PNG ต้องโปร่งใส */
+      padding: 0;
+      border: 0;
+      overflow: hidden;
+      cursor: default;
+      background: repeating-conic-gradient(#e6e6e6 0 25%, #fafafa 0 50%) 0 0 / 2cqw 2cqw;
+    }
+    .slot:nth-of-type(1) { top: var(--slot-1); }
+    .slot:nth-of-type(2) { top: var(--slot-2); }
+    .slot:nth-of-type(3) { top: var(--slot-3); }
+    .slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .slot.filled { cursor: pointer; }
+    .slot:focus-visible { outline: 0.5cqw solid var(--pine); outline-offset: 0.2cqw; }
+
+    /* ===== รูปที่ถ่ายไว้ 5 รูป ===== */
+    .thumbs {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .thumb {
+      position: absolute;
+      width: 18.2%;
+      aspect-ratio: 61 / 52;
+      padding: 0;
+      border: 0;
+      background: #fff;
+      cursor: pointer;
+      pointer-events: auto;
+      outline: 0 solid var(--wine);
+      transition: outline-width .12s ease, opacity .12s ease;
+    }
+    .thumb:nth-child(1) { left: 51.3%; top: 11.8%; }
+    .thumb:nth-child(2) { left: 71.6%; top: 11.8%; }
+    .thumb:nth-child(3) { left: 51.3%; top: 34.1%; }
+    .thumb:nth-child(4) { left: 71.6%; top: 34.1%; }
+    .thumb:nth-child(5) { left: 60.9%; top: 56.1%; }
+
+    .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumb[aria-pressed="true"] { outline-width: 0.5cqw; }
+    .thumb:focus-visible { outline: 0.5cqw solid var(--pine); }
+    .thumb.dim { opacity: .5; cursor: not-allowed; }
+
+    .badge {
+      position: absolute;
+      top: -1.2cqw;
+      left: -1.2cqw;
+      width: 3cqw;
+      height: 3cqw;
+      display: none;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--wine);
+      color: var(--cream);
+      font: 500 1.7cqw "Lora", serif;
+    }
+    .thumb[aria-pressed="true"] .badge { display: grid; }
+
+    /* ===== ปุ่ม selected ===== */
+    .actions {
+      position: absolute;
+      right: 8.7%;
+      top: 87%;
+      height: 7.5%;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      gap: 2.5cqw;
+    }
+    .hint { font-size: 1.7cqw; }
+
+    .next {
+      width: 25.7cqw;
+      height: 100%;
+      border: 0;
+      border-radius: 0.8cqw;
+      background: var(--wine);
+      color: var(--cream);
+      font: 500 2.4cqw "Lora", Georgia, serif;
+      cursor: pointer;
+      box-shadow: 0 0.5cqw 0.8cqw rgba(0, 0, 0, .25);
+    }
+    .next:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+    .next:focus-visible { outline: 0.4cqw solid var(--pine); outline-offset: 0.4cqw; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .thumb { transition: none; }
+    }

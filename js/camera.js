@@ -6,8 +6,8 @@ const container = document.getElementById('photo-preview-container');
 const slots = [...container.querySelectorAll('.slot')];
 
 const maxPhotos = 5;
-const COUNTDOWN_SECONDS = 3;       // ตอนเทสต์ปรับเป็น 1 ได้
-const NEXT_PAGE = 'layout.html';   // หน้าถัดไป
+const COUNTDOWN_SECONDS = 1;       // ตอนเทสต์ปรับเป็น 1 ได้
+const NEXT_PAGE = '../html/select.html';   // หน้าถัดไป
 
 let capturedPhotos = [];
 let stream = null;
