@@ -91,19 +91,9 @@
       display: block;
     }
 
-    .message {
-      position: absolute;
-      inset: 0;
-      display: grid;
-      place-items: center;
-      padding: 24px;
-      text-align: center;
-      font-size: clamp(14px, 1.8vw, 20px);
-      color: #555;
-    }
-    .message[hidden] { display: none; }
 
     .count {
+      display: none;
       position: absolute;
       inset: 0;
       display: grid;
@@ -163,6 +153,46 @@
       object-fit: cover;
       display: block;
     }
+
+    /* ===== custom alert ===== */
+    .custom-alert-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: grid;
+      place-items: center;
+      background: rgba(106, 15, 31, .45);
+    }
+    .custom-alert-box {
+      width: min(360px, 86vw);
+      padding: 28px 24px 24px;
+      border-radius: 12px;
+      background: var(--cream);
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, .3);
+    }
+    .custom-alert-image {
+      width: 140px;
+      max-width: 60%;
+      height: auto;
+      margin-bottom: 16px;
+      border-radius: 8px;
+    }
+    .custom-alert-message {
+      font-size: 20px;
+      color: var(--wine);
+    }
+    .custom-alert-button {
+      margin-top: 20px;
+      padding: 10px 34px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--pine);
+      color: var(--butter);
+      font: 500 18px "Lora", Georgia, serif;
+      cursor: pointer;
+    }
+    .custom-alert-button:focus-visible { outline: 3px solid var(--wine); outline-offset: 3px; }
 
     @media (prefers-reduced-motion: reduce) {
       .flash.go { animation: none; }

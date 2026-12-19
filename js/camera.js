@@ -1,104 +1,155 @@
-const TOTAL = 5;
-    const NEXT_PAGE = "select.html";   // หน้าถัดไป (หน้าเลือกรูป)
+const video = document.getElementById('live-video');
+const captureBtn = document.getElementById('take-photo');
+const countdownEl = document.querySelector('.countdown-timer');
+const flashEl = document.getElementById('flash');
+const container = document.getElementById('photo-preview-container');
+const slots = [...container.querySelectorAll('.slot')];
 
-    const video   = document.getElementById("video");
-    const shutter = document.getElementById("shutter");
-    const countEl = document.getElementById("count");
-    const flashEl = document.getElementById("flash");
-    const message = document.getElementById("message");
-    const shotsEl = document.getElementById("shots");
-    const canvas  = document.getElementById("canvas");
+const maxPhotos = 5;
+const COUNTDOWN_SECONDS = 3;       // ตอนเทสต์ปรับเป็น 1 ได้
+const NEXT_PAGE = 'layout.html';   // หน้าถัดไป
 
-    const photos = [];
-    let stream = null;
-    let busy = false;
+let capturedPhotos = [];
+let stream = null;
 
-    // สร้างช่องว่าง 5 ช่อง
-    for (let i = 0; i < TOTAL; i++) {
-      const slot = document.createElement("div");
-      slot.className = "slot";
-      shotsEl.appendChild(slot);
+function customAlert(message, imageSrc = null, onClose = null) {
+    const overlay = document.createElement('div');
+    overlay.className = 'custom-alert-overlay';
+
+    const alertBox = document.createElement('div');
+    alertBox.className = 'custom-alert-box';
+
+    if (imageSrc) {
+        const alertImage = document.createElement('img');
+        alertImage.src = imageSrc;
+        alertImage.alt = '';
+        alertImage.className = 'custom-alert-image';
+        alertImage.addEventListener('error', () => alertImage.remove()); // ไม่มีไฟล์ภาพก็ไม่แสดงรูปเสีย
+        alertBox.appendChild(alertImage);
     }
-    const slots = [...shotsEl.children];
 
-    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    const alertMsg = document.createElement('p');
+    alertMsg.textContent = message;
+    alertMsg.className = 'custom-alert-message';
 
-    async function startCamera() {
-      try {
+    const okBtn = document.createElement('button');
+    okBtn.textContent = 'OK';
+    okBtn.className = 'custom-alert-button';
+
+    okBtn.addEventListener('click', () => {
+        overlay.remove();
+        if (onClose) onClose();
+    });
+
+    alertBox.appendChild(alertMsg);
+    alertBox.appendChild(okBtn);
+    overlay.appendChild(alertBox);
+    document.body.appendChild(overlay);
+    okBtn.focus();
+}
+
+function updateButtonLabel() {
+    captureBtn.textContent = `take photo (${capturedPhotos.length + 1}/${maxPhotos})`;
+}
+
+async function startCamera() {
+    try {
         stream = await navigator.mediaDevices.getUserMedia({
-          video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" },
-          audio: false
+            video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
+            audio: false
         });
         video.srcObject = stream;
         await video.play();
-        shutter.disabled = false;
-      } catch (err) {
-        console.error(err);
-        message.hidden = false;
-      }
+        captureBtn.disabled = false;
+    } catch (error) {
+        console.error('error accessing camera:', error);
+        customAlert('Could not access camera. Please check permissions.');
     }
+}
 
-    function snap() {
-      const w = video.videoWidth, h = video.videoHeight;
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext("2d");
-      ctx.translate(w, 0);
-      ctx.scale(-1, 1);              // บันทึกภาพกลับซ้ายขวาให้ตรงกับที่เห็น
-      ctx.drawImage(video, 0, 0, w, h);
-      return canvas.toDataURL("image/jpeg", 0.85);
-    }
+// countdown timer
+const startCountdown = (callback) => {
+    let count = COUNTDOWN_SECONDS;
+    countdownEl.textContent = count;
+    countdownEl.style.display = 'grid';
+    const intervalId = setInterval(() => {
+        count--;
+        if (count > 0) {
+            countdownEl.textContent = count;
+        } else {
+            clearInterval(intervalId);
+            countdownEl.textContent = '';
+            countdownEl.style.display = 'none';
+            callback();
+        }
+    }, 1000);
+};
 
-    async function takePhoto() {
-      if (busy || photos.length >= TOTAL) return;
-      busy = true;
-      shutter.disabled = true;
+function capturePhoto() {
+    const canvas = document.getElementById('final-canvas');
+    const context = canvas.getContext('2d');
 
-      for (let n = 3; n >= 1; n--) {
-        countEl.textContent = n;
-        await sleep(1000);
-      }
-      countEl.textContent = "";
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
 
-      const dataUrl = snap();
-      photos.push(dataUrl);
+    context.save();
+    context.scale(-1, 1);   // กลับซ้ายขวาให้ตรงกับภาพที่เห็น
+    context.drawImage(video, -canvas.width, 0, canvas.width, canvas.height);
+    context.restore();
 
-      flashEl.classList.remove("go");
-      void flashEl.offsetWidth;      // รีเซ็ต animation
-      flashEl.classList.add("go");
+    // JPEG เล็กกว่า PNG มาก ป้องกัน sessionStorage เต็ม (จำกัดราว 5 MB)
+    const imgData = canvas.toDataURL('image/jpeg', 0.85);
+    capturedPhotos.push(imgData);
 
-      const img = new Image();
-      img.src = dataUrl;
-      img.alt = "Photo " + photos.length;
-      slots[photos.length - 1].appendChild(img);
+    flashEl.classList.remove('go');
+    void flashEl.offsetWidth;
+    flashEl.classList.add('go');
 
-      if (photos.length === TOTAL) {
+    displayCapturedPhoto(imgData);
+
+    console.log(`Photo ${capturedPhotos.length} captured`);
+
+    if (capturedPhotos.length === maxPhotos) {
+        captureBtn.disabled = true;
+        captureBtn.style.display = 'none';
         finish();
-      } else {
-        shutter.textContent = "take photo (" + (photos.length + 1) + "/" + TOTAL + ")";
-        shutter.disabled = false;
-        busy = false;
-      }
     }
+}
 
-    async function finish() {
-      shutter.textContent = "done!";
-      try {
-        sessionStorage.setItem("photos", JSON.stringify(photos));
-      } catch (err) {
-        console.error("Could not save photos", err);
-      }
-      if (stream) stream.getTracks().forEach((t) => t.stop());
-      await sleep(900);
-      window.location.href = NEXT_PAGE;
+function displayCapturedPhoto(imgData) {
+    const img = document.createElement('img');
+    img.src = imgData;
+    img.className = 'preview-photo';
+    img.alt = `Captured photo ${capturedPhotos.length}`;
+
+    slots[capturedPhotos.length - 1].appendChild(img);
+}
+
+function goNext() {
+    try {
+        sessionStorage.setItem('uploadedPhotos', JSON.stringify(capturedPhotos));
+    } catch (error) {
+        console.error('could not save photos:', error);
     }
+    if (stream) stream.getTracks().forEach((track) => track.stop());
+    window.location.href = NEXT_PAGE;
+}
 
-    shutter.addEventListener("click", takePhoto);
-    document.addEventListener("keydown", (e) => {
-      if (e.code === "Space" && !shutter.disabled) {
-        e.preventDefault();
-        takePhoto();
-      }
+// ถ่ายครบแล้ว: แจ้งเตือน แล้วกด OK เพื่อไปหน้าถัดไป
+function finish() {
+    customAlert('All Photos captured!', 'Assets/Images/silly-cat.jpg', goNext);
+}
+
+// handler for capture button
+captureBtn.addEventListener('click', () => {
+    captureBtn.disabled = true;
+    startCountdown(() => {
+        capturePhoto();
+        if (capturedPhotos.length < maxPhotos) {
+            updateButtonLabel();
+            captureBtn.disabled = false;
+        }
     });
+});
 
-    startCamera();
+startCamera();

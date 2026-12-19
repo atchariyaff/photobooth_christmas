@@ -8,7 +8,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text&family=Lora:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/camera.css">
-  <link rel="stylesheet" href="../js/camera.js">
 </head>
 <body>
   <!-- วางไฟล์ภาพต้นไม้ไว้ที่ images/tree-side.png (PNG พื้นหลังโปร่งใส) -->
@@ -19,17 +18,24 @@
   <main class="booth">
     <div class="frame">
       <div class="screen">
-        <video id="video" autoplay playsinline muted></video>
-        <p class="message" id="message" hidden>Camera access is blocked. Allow it in your browser settings, then reload this page.</p>
-        <div class="count" id="count" aria-live="assertive"></div>
+        <video id="live-video" autoplay playsinline muted></video>
+        <div class="count countdown-timer" aria-live="assertive"></div>
         <div class="flash" id="flash"></div>
-        <button class="shutter" id="shutter" disabled>take photo (1/5)</button>
+        <button class="shutter" id="take-photo" disabled>take photo (1/5)</button>
       </div>
     </div>
 
-    <div class="shots" id="shots" aria-label="Your photos"></div>
+    <div class="shots" id="photo-preview-container" aria-label="Your photos">
+      <div class="slot"></div>
+      <div class="slot"></div>
+      <div class="slot"></div>
+      <div class="slot"></div>
+      <div class="slot"></div>
+    </div>
   </main>
 
-  <canvas id="canvas" hidden></canvas>
+  <canvas id="final-canvas" hidden></canvas>
+
+  <script src="../js/camera.js"></script>
 </body>
 </html>
