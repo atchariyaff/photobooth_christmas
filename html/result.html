@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thank you! Have a nice day</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Lora:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/result.css">
+</head>
+<body>
+  <main class="stage">
+    <!-- วางไฟล์ซองจดหมายไว้ที่ images/envelope.png -->
+    <img class="envelope" src="../src/letters.png" alt="" onerror="this.style.display='none'">
+
+    <!-- เฟรมรูปที่เลือกจากหน้าก่อนหน้า (ไฟล์เดียวกับหน้าเลือกรูป: images/photo-frame.png) -->
+    <section class="strip" aria-label="Your photo strip">
+      <div class="slot"></div>
+      <div class="slot"></div>
+      <div class="slot"></div>
+      <img class="strip-art" src="../src/frame2.png" alt="" onerror="this.style.display='none'">
+    </section>
+
+    <!-- ที่สำหรับ QR code ดาวน์โหลดรูปพร้อมเฟรม (เชื่อมทีหลัง) -->
+    <div class="qr" id="qr">
+      <img id="qr-code" alt="QR code to download your photos">
+    </div>
+
+    <button class="print" id="print" type="button">
+      print
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M7 9V3h10v6"/>
+        <rect x="3" y="9" width="18" height="8" rx="2"/>
+        <rect x="7" y="14" width="10" height="7" fill="#136b09"/>
+      </svg>
+    </button>
+
+    <p class="thanks">Thank you !<br>have a nice day</p>
+
+    <img class="tree" src="images/tree-side.png" alt="" onerror="this.style.display='none'">
+  </main>
+
+  <script src="../js/result.js"></script>
+</body>
+</html>
